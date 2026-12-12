@@ -1,0 +1,336 @@
+/* Values here are all CSS custom properties set at runtime by theme.ts —
+   this file only defines *how* tokens are used, never literal values
+   (the only literal is the @property initial value).
+
+   Global visual rules (see tokens.ts):
+   - surfaces are neutral grays in every theme; no borders, outlines,
+     gradients, grain, glows or drop shadows on them;
+   - icons are neutral (muted → text on hover / when active);
+   - the accent is a small touch: filled data, live dots, selected chips,
+     toggles, slider tracks, one primary button per view. */
+
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Registered so the living accent can *crossfade* between states; an
+   unregistered custom property would just snap. */
+@property --color-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e8e8e8;
+}
+
+:root {
+  color-scheme: dark;
+  transition: --color-accent var(--accent-fade, 400ms) ease;
+}
+
+/* The root fills the window: with overflow hidden on both html and body,
+   a body sized only by in-flow content would clip absolutely-positioned
+   layers like the island's notch shape down to nothing. */
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01"; /* Inter: single-storey a, open digits */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* --- Surfaces ---------------------------------------------------------------
+   Neutral and flat. `glass` only lets the window show through a little
+   (no backdrop-filter anywhere); metal/gradient are banner-only finishes
+   (the Message tab), so the app's own surfaces stay solid. */
+
+.surface {
+  background: var(--color-bg);
+}
+
+:root[data-finish="glass"] .surface:not([data-finish]) {
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+}
+
+:root .surface[data-finish="solid"] {
+  background: var(--color-bg);
+}
+
+:root .surface[data-finish="glass"] {
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+}
+
+:root .surface[data-finish="gradient"] {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-bg) 100%, white 5%),
+    var(--color-bg) 50%,
+    color-mix(in srgb, var(--color-bg) 92%, var(--color-accent) 8%)
+  );
+}
+
+:root .surface[data-finish="metal"] {
+  background-color: var(--color-bg);
+  background-image: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--color-bg) 100%, white 9%) 0%,
+    var(--color-bg) 30%,
+    color-mix(in srgb, var(--color-bg) 100%, white 3%) 70%,
+    var(--color-bg) 100%
+  );
+}
+
+/* Kept as a hook for callers; the accent is for data, not icons. */
+.accent {
+  color: var(--color-accent);
+}
+
+/* --- Layers: panel (bg) < card < well, separated by tone only ------------- */
+
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius-card);
+  padding: var(--space-md);
+  min-width: 0;
+  min-height: 0;
+}
+
+.well {
+  background: var(--color-well);
+  border-radius: calc(var(--radius-card) - 6px);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Card labels: 11px caps in muted; an icon inside one is 14px and muted. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.label svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+
+/* 6px accent dot on the label of a card with live activity. */
+.label.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* Every number uses the mono display face with tabular figures. */
+.num,
+.big {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+}
+
+.big {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-track) transparent;
+}
+
+/* --- Controls --------------------------------------------------------------- */
+
+.btn,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  background: var(--color-well);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn {
+  height: 30px;
+  padding: 0 12px;
+}
+
+.btn.icon {
+  width: 30px;
+  padding: 0;
+}
+
+.btn.small {
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--font-size-xs);
+}
+
+.btn.small.icon {
+  width: 24px;
+  padding: 0;
+}
+
+/* Icon-only/secondary actions: muted icon, brightens on hover. */
+.btn.ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.btn:hover,
+.chip:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.btn.ghost:hover {
+  background: var(--color-well);
+}
+
+/* The one accent button a view may have. */
+.btn.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-medium);
+}
+
+.btn.primary:hover {
+  background: color-mix(in srgb, var(--color-accent) 85%, white);
+  color: var(--color-on-accent);
+}
+
+.chip {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Selected chip / segment: accent touch allowed. */
+.chip.on {
+  color: var(--color-accent);
+  background: var(--accent-soft);
+}
+
+/* Press feedback: a quick 0.97 squeeze, transform only. */
+button,
+[role="button"] {
+  transition: transform var(--press-ms) ease-out;
+}
+
+button:active:not(:disabled),
+[role="button"]:active {
+  transform: scale(var(--press-scale));
+}
+
+.input {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--color-well);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  outline: none;
+  min-width: 0;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input:focus {
+  background: var(--color-hover);
+}
+
+input[type="number"].input {
+  font-family: var(--font-mono);
+}
+
+textarea.input {
+  height: auto;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: calc(var(--radius-card) - 6px);
+  resize: none;
+  line-height: 1.45;
+}
+
+/* Native range/checkbox controls: the filled track is an accent touch. */
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--color-accent);
+}
+
+/* Keyboard shortcut chip. */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--color-well);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* One-line empty state: message + the relevant shortcut, no blank slab. */
+.empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Focus rings are neutral: outlines never carry the accent. */
+button:focus-visible,
+.input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}

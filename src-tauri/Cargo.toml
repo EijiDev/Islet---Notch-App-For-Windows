@@ -1,0 +1,85 @@
+[package]
+name = "windows-island-custom"
+version = "0.1.0"
+description = "Windows 11 shell companion: Dynamic Island + custom taskbar"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "windows_island_custom_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# protocol-asset: app icons are served from the PNG cache via asset://
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "time", "macros"] }
+sysinfo = "0.36.1"
+arboard = "3.7.0"
+chrono = "0.4.46"
+drag = "2.1.1"
+image = { version = "0.25.6", default-features = false, features = ["jpeg", "png"] }
+base64 = "0.23.1"
+# Screen time sessions. Bundled: no system SQLite to depend on.
+rusqlite = { version = "0.32", features = ["bundled"] }
+# WebView2 memory target level (the island trims itself while collapsed).
+# Same versions Tauri/wry already use, so nothing new is compiled.
+webview2-com = "0.39"
+wv2-core = { package = "windows-core", version = "0.62" }
+
+# Win32/WinRT access for work-area positioning, WM_NCHITTEST subclassing,
+# DWM backdrop attributes, and battery status.
+[dependencies.windows]
+version = "0.58"
+features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Shell",
+  "Win32_System_Power",
+  "Win32_System_SystemInformation",
+  "Win32_System_Registry",
+  "Win32_UI_Controls",
+  "Win32_UI_HiDpi",
+  # Phase 2
+  "Win32_System_Performance",       # PDH counters for GPU utilization
+  "Win32_System_Threading",         # foreground process name (screen time)
+  "Win32_UI_Input_KeyboardAndMouse",# GetLastInputInfo (idle detection)
+  "Win32_System_DataExchange",      # clipboard format listener
+  "Win32_System_Memory",            # GlobalLock for clipboard privacy flags
+  "Win32_System_LibraryLoader",     # GetModuleHandleW for the listener window class
+  "Foundation",
+  "Devices_Power",                  # WinRT AggregateBattery report
+  "System_Power",
+  # Phase 3
+  "Foundation_Collections",
+  "Media_Control",                  # GlobalSystemMediaTransportControls (now playing)
+  "Storage_Streams",                # album art / app logo streams
+  "UI_Notifications",
+  "UI_Notifications_Management",    # UserNotificationListener
+  "ApplicationModel",               # notification AppInfo
+  "Win32_Media_Audio",              # IMMDeviceEnumerator
+  "Win32_Media_Audio_Endpoints",    # IAudioEndpointVolume
+  "Win32_System_Com",
+  # Screen Time tracking + app icons
+  "Win32_UI_Accessibility",          # SetWinEventHook(EVENT_SYSTEM_FOREGROUND)
+  "Win32_System_RemoteDesktop",      # WTSRegisterSessionNotification (lock/unlock)
+  "Win32_Storage_FileSystem",        # GetFileVersionInfoW (FileDescription)
+  "Win32_Storage_Packaging_Appx",    # GetApplicationUserModelId (Store apps)
+  "Win32_UI_Shell_Common",
+]
+
+[profile.release]
+# A GUI shell companion has no CLI output worth debugging in prod; panic=abort
+# trims unwind-table bloat and codegen-units=1 + lto trade build time for the
+# smaller/faster binary that matters for an always-running idle process.
+panic = "abort"
+codegen-units = 1
+lto = true
+strip = true
