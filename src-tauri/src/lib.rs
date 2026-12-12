@@ -56,7 +56,12 @@ pub fn run() {
             // and destroyed when closed: a hidden webview still costs a
             // whole renderer process (~75 MB).
 
-            register_toggle_hotkey(app.handle())?;
+            // Another app (or a second copy of this one) may already own the
+            // shortcut; the island still works by hover and click without it,
+            // so a taken shortcut must not abort startup.
+            if let Err(e) = register_toggle_hotkey(app.handle()) {
+                eprintln!("[islet] toggle shortcut {MAIN_SHORTCUT} unavailable: {e}");
+            }
 
             Ok(())
         })

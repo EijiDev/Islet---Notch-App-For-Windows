@@ -23,6 +23,7 @@ use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSessionManager as SessionManager,
     GlobalSystemMediaTransportControlsSessionPlaybackStatus as PlaybackStatus,
 };
+use windows::Media::MediaPlaybackAutoRepeatMode as RepeatMode;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -40,6 +41,13 @@ pub struct MediaState {
     art: Option<String>,
     can_prev: bool,
     can_next: bool,
+    /// Whether the source app lets us change shuffle, repeat, position.
+    can_shuffle: bool,
+    can_repeat: bool,
+    can_seek: bool,
+    shuffle: bool,
+    /// "none" | "track" | "list"
+    repeat: &'static str,
     /// Source app (AUMID or exe name), for screen time's "media playing
     /// in the foreground app" check. Not sent to the frontend.
     #[serde(skip)]
@@ -134,16 +142,46 @@ fn read_session(session: &Session, cache: &mut ArtCache) -> windows::core::Resul
         art: cache.art.clone(),
         can_prev: controls.IsPreviousEnabled()?,
         can_next: controls.IsNextEnabled()?,
+        can_shuffle: controls.IsShuffleEnabled()?,
+        can_repeat: controls.IsRepeatEnabled()?,
+        can_seek: controls.IsPlaybackPositionEnabled()?,
+        // Both are optional (null when the app doesn't report them).
+        shuffle: playback.IsShuffleActive().and_then(|r| r.Value()).unwrap_or(false),
+        repeat: match playback.AutoRepeatMode().and_then(|r| r.Value()) {
+            Ok(RepeatMode::Track) => "track",
+            Ok(RepeatMode::List) => "list",
+            _ => "none",
+        },
     })
 }
 
 fn control(manager: &SessionManager, action: &str) -> windows::core::Result<()> {
     let session = manager.GetCurrentSession()?;
+    let playback = session.GetPlaybackInfo()?;
     let _ = match action {
         "toggle" => session.TryTogglePlayPauseAsync()?.get()?,
         "next" => session.TrySkipNextAsync()?.get()?,
         "prev" => session.TrySkipPreviousAsync()?.get()?,
-        _ => false,
+        "shuffle" => {
+            let on = playback.IsShuffleActive().and_then(|r| r.Value()).unwrap_or(false);
+            session.TryChangeShuffleActiveAsync(!on)?.get()?
+        }
+        // Same cycle as Spotify: off -> all -> one -> off.
+        "repeat" => {
+            let next = match playback.AutoRepeatMode().and_then(|r| r.Value()) {
+                Ok(RepeatMode::List) => RepeatMode::Track,
+                Ok(RepeatMode::Track) => RepeatMode::None,
+                _ => RepeatMode::List,
+            };
+            session.TryChangeAutoRepeatModeAsync(next)?.get()?
+        }
+        _ => match action.strip_prefix("seek:").and_then(|ms| ms.parse::<i64>().ok()) {
+            Some(ms) => {
+                let start = session.GetTimelineProperties()?.StartTime()?.Duration;
+                session.TryChangePlaybackPositionAsync(start + ms.max(0) * 10_000)?.get()?
+            }
+            None => false,
+        },
     };
     Ok(())
 }
@@ -272,7 +310,9 @@ pub fn media_get(hub: tauri::State<MediaHub>) -> MediaState {
 
 #[tauri::command]
 pub fn media_control(hub: tauri::State<MediaHub>, action: String) -> Result<(), String> {
-    if !matches!(action.as_str(), "toggle" | "next" | "prev") {
+    let known = matches!(action.as_str(), "toggle" | "next" | "prev" | "shuffle" | "repeat")
+        || action.strip_prefix("seek:").is_some_and(|ms| ms.parse::<u32>().is_ok());
+    if !known {
         return Err(format!("unknown media action: {action}"));
     }
     hub.tx
