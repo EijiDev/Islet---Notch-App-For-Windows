@@ -14,6 +14,7 @@ import Tools from "./widgets/Tools.svelte";
 import Links from "./widgets/Links.svelte";
 import Message from "./widgets/Message.svelte";
 import Stats from "./widgets/Stats.svelte";
+import Lyrics from "./widgets/Lyrics.svelte";
 
 export interface TabDef {
   title: string;
@@ -27,6 +28,7 @@ export interface TabDef {
 // component.
 export const TABS: Record<TabId, TabDef> = {
   home: { title: "Home", subtitle: "Everything at a glance", icon: "home", component: Home },
+  lyrics: { title: "Lyrics", subtitle: "Synced to the song that's playing", icon: "lyrics", component: Lyrics },
   system: { title: "System", subtitle: "CPU, memory, GPU, disk, network", icon: "cpu", component: System },
   clipboard: { title: "Clipboard", subtitle: "Text and image history", icon: "clipboard", component: Clipboard },
   notes: { title: "Notes", subtitle: "Saved as you type", icon: "note", component: Notes },

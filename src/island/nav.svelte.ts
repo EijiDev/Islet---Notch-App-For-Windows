@@ -13,10 +13,12 @@ export type TabId =
   | "tools"
   | "links"
   | "message"
-  | "stats";
+  | "stats"
+  | "lyrics";
 
 export const ALL_TABS: TabId[] = [
   "home",
+  "lyrics",
   "system",
   "weather",
   "clock",
@@ -35,7 +37,7 @@ export const ALL_TABS: TabId[] = [
 // the user's dock order (editable via "+"); groups themselves are fixed.
 export type GroupId = "glance" | "work" | "tools";
 export const GROUPS: { id: GroupId; label: string; tabs: TabId[] }[] = [
-  { id: "glance", label: "Glance", tabs: ["home", "system", "weather", "clock", "stats", "battery"] },
+  { id: "glance", label: "Glance", tabs: ["home", "lyrics", "system", "weather", "clock", "stats", "battery"] },
   { id: "work", label: "Work", tabs: ["clipboard", "notes", "files", "links", "focus"] },
   { id: "tools", label: "Tools", tabs: ["tools", "message"] },
 ];
@@ -44,6 +46,7 @@ export const groupOf = (t: TabId): GroupId => GROUPS.find((g) => g.tabs.includes
 
 const DEFAULT_DOCK: TabId[] = [
   "home",
+  "lyrics",
   "system",
   "weather",
   "clock",
@@ -59,6 +62,21 @@ const DEFAULT_DOCK: TabId[] = [
 
 /** Tabs shown in the dock, in the user's order (editable via "+"). */
 export const dock = new Persisted<TabId[]>("island.dock", DEFAULT_DOCK);
+
+// One-time: docks saved before the Lyrics tab existed get it right after
+// Home, so existing users see the new tab without opening the dock editor.
+const lyricsAdded = new Persisted<boolean>("island.dock.lyricsAdded", false);
+$effect.root(() => {
+  $effect(() => {
+    if (!dock.loaded || !lyricsAdded.loaded || lyricsAdded.value) return;
+    if (!dock.value.includes("lyrics")) {
+      const next = [...dock.value];
+      next.splice(next.indexOf("home") + 1, 0, "lyrics");
+      dock.value = next;
+    }
+    lyricsAdded.value = true;
+  });
+});
 
 /** Dock order as displayed: grouped, user order preserved within a group. */
 export function displayOrder(): TabId[] {

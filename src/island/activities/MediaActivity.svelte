@@ -5,6 +5,7 @@
   import { ticker } from "../data/focus.svelte";
   import { mediaControl } from "../../lib/ipc";
   import { formatClock } from "../../lib/format";
+  import { nav } from "../nav.svelte";
 
   onMount(() => ticker.subscribe());
 
@@ -39,6 +40,10 @@
     </div>
 
     <div class="controls">
+      <!-- No stopPropagation: the host's click then opens the panel on this tab. -->
+      <button class="ctl" onclick={() => nav.go("lyrics")} aria-label="Lyrics">
+        <Icon name="lyrics" size={16} />
+      </button>
       <button class="ctl" onclick={(e) => ctl(e, "prev")} disabled={!s.canPrev} aria-label="Previous">
         <Icon name="prev" size={16} />
       </button>

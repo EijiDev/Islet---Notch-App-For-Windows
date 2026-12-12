@@ -149,11 +149,17 @@ export interface MediaState {
   art: string | null;
   canPrev: boolean;
   canNext: boolean;
+  canShuffle: boolean;
+  canRepeat: boolean;
+  canSeek: boolean;
+  shuffle: boolean;
+  repeat: "none" | "track" | "list";
 }
 
+export type MediaAction = "toggle" | "next" | "prev" | "shuffle" | "repeat" | `seek:${number}`;
+
 export const mediaGet = () => invoke<MediaState>("media_get");
-export const mediaControl = (action: "toggle" | "next" | "prev") =>
-  invoke<void>("media_control", { action });
+export const mediaControl = (action: MediaAction) => invoke<void>("media_control", { action });
 
 export const setVolumeOsd = (enabled: boolean) => invoke<void>("set_volume_osd", { enabled });
 
