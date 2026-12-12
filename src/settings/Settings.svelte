@@ -13,6 +13,9 @@
   } from "../lib/ipc";
   import { activityConfig, type ActivityConfig } from "../lib/activityConfig.svelte";
   import { baseTokens, THEMES, type Finish, type ThemeId } from "../lib/tokens";
+  import { getVersion } from "@tauri-apps/api/app";
+  import type { Update } from "@tauri-apps/plugin-updater";
+  import { findUpdate, installUpdate } from "../lib/updater";
 
   let settings = $state<Settings>({
     accent: baseTokens.color.accent,
@@ -65,16 +68,86 @@
     }
     activityConfig.value[key] = on;
   }
+
+  // --- Updates ---------------------------------------------------------------
+  let version = $state("");
+  let upd = $state<Update | null>(null);
+  let updState = $state<"idle" | "checking" | "latest" | "available" | "installing" | "error">("idle");
+  let updProgress = $state<number | null>(null);
+  let updError = $state("");
+
+  async function checkUpdates() {
+    updState = "checking";
+    updError = "";
+    try {
+      upd = await findUpdate();
+      updState = upd ? "available" : "latest";
+    } catch (e) {
+      updState = "error";
+      updError = String(e);
+    }
+  }
+
+  async function runUpdate() {
+    if (!upd) return;
+    updState = "installing";
+    updProgress = null;
+    try {
+      await installUpdate(upd, (f) => (updProgress = f));
+    } catch (e) {
+      updState = "error";
+      updError = String(e);
+    }
+  }
+
+  onMount(async () => {
+    version = await getVersion();
+    void checkUpdates();
+  });
 </script>
 
-<main class="panel surface">
+<main class="page surface">
+  <div class="panel">
   <h1>Settings</h1>
+
+  <h2>Updates</h2>
+  <div class="upd">
+    <div class="text">
+      {#if updState === "available" && upd}
+        <span class="t">Version {upd.version} is available</span>
+        <span class="hint">You have {version}. Islet restarts after updating.</span>
+      {:else if updState === "installing"}
+        <span class="t">Updating…</span>
+        <span class="hint">
+          {updProgress === null ? "Downloading" : `Downloading ${Math.round(updProgress * 100)}%`}
+        </span>
+      {:else if updState === "checking"}
+        <span class="t">Islet {version}</span>
+        <span class="hint">Checking for updates…</span>
+      {:else if updState === "latest"}
+        <span class="t">Islet {version}</span>
+        <span class="hint">You're on the latest version.</span>
+      {:else if updState === "error"}
+        <span class="t">Islet {version}</span>
+        <span class="hint" title={updError}>Couldn't check for updates. Check your connection.</span>
+      {:else}
+        <span class="t">Islet {version}</span>
+      {/if}
+    </div>
+    {#if updState === "available"}
+      <button class="btn small primary" onclick={runUpdate}>Update now</button>
+    {:else}
+      <button class="btn small" onclick={checkUpdates} disabled={updState === "checking" || updState === "installing"}>
+        Check again
+      </button>
+    {/if}
+  </div>
 
   <h2>Appearance</h2>
   <ThemePicker
     selected={settings.theme}
     onselect={(id: ThemeId) => update({ theme: id, accent: THEMES[id].accent })}
-    scale={0.2}
+    scale={0.38}
     columns={2}
   />
 
@@ -88,18 +161,6 @@
       value={Math.round(settings.notchOpacity * 100)}
       oninput={(e) => update({ notchOpacity: Number((e.currentTarget as HTMLInputElement).value) / 100 })}
     />
-  </label>
-
-  <label class="toggle">
-    <input
-      type="checkbox"
-      checked={settings.syncTaskbar}
-      onchange={(e) => update({ syncTaskbar: (e.currentTarget as HTMLInputElement).checked })}
-    />
-    <span class="text">
-      <span class="t">Sync taskbar with theme</span>
-      <span class="hint">The custom taskbar (Phase 4) uses the same theme tokens</span>
-    </span>
   </label>
 
   <button class="btn small rerun" onclick={() => void openOnboarding()}>Re-run setup</button>
@@ -168,23 +229,29 @@
       </span>
     </label>
   {/each}
+  </div>
 </main>
 
 <style>
+  /* The whole window is one plain page that scrolls, so the scrollbar
+     runs the full height of the window edge instead of a boxed panel. */
+  .page {
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-track) transparent;
+  }
+
   .panel {
     /* The window is 900 px wide; a single settings column stretched that
        far makes every select and slider awkwardly long, so cap and centre. */
-    max-width: 640px;
-    margin: var(--space-lg) auto;
-    padding: var(--space-lg);
-    border-radius: var(--radius-card);
+    max-width: 700px;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--space-lg) calc(var(--space-lg) * 2);
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    /* theme.css hides body overflow (right for the island); the settings
-       list can be taller than the window, so scroll inside the panel. */
-    max-height: calc(100vh - 2 * var(--space-lg));
-    overflow-y: auto;
   }
 
   h1 {
@@ -236,5 +303,17 @@
 
   .hint {
     font-size: var(--font-size-xs);
+  }
+
+  .upd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
 </style>

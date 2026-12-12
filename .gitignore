@@ -26,3 +26,6 @@ src-tauri/gen
 *.njsproj
 *.sln
 *.sw?
+
+# Built release files (installer + latest.json)
+release/

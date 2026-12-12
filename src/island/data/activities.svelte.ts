@@ -3,6 +3,7 @@ import { activityConfig } from "../../lib/activityConfig.svelte";
 import { setVolumeOsd } from "../../lib/ipc";
 import { media } from "./media.svelte";
 import { IS_ISLAND } from "../../lib/windowLabel";
+import { findUpdate } from "../../lib/updater";
 
 // Live activities: short-lived expansions of the pill.
 //
@@ -168,6 +169,25 @@ void listen<{ level: number }>("osd:brightness", (e) => {
 void listen<{ app: string; title: string; body: string; icon: string | null }>("notification:new", (e) => {
   if (cfg().notifications) activities.push({ kind: "notification", ...e.payload });
 });
+
+// One quiet look for a new release a little after startup; the update
+// itself is installed from Settings, never without the user asking.
+if (IS_ISLAND && !import.meta.env.DEV) {
+  setTimeout(() => {
+    void findUpdate()
+      .then((u) => {
+        if (!u) return;
+        activities.push({
+          kind: "notification",
+          app: "Islet",
+          title: `Update available: v${u.version}`,
+          body: "Open Settings › Updates to install it.",
+          icon: null,
+        });
+      })
+      .catch(() => {});
+  }, 15_000);
+}
 
 media.onChange((prev, next) => {
   if (!cfg().media || !next.active || !next.playing) return;

@@ -25,6 +25,9 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        // In-app updates from the GitHub release (see plugins.updater).
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             let initial_settings = settings::load(app.handle());
             let onboarding_done = initial_settings.onboarding_done;

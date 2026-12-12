@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "windows-island-custom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "dev.islandcustom.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -27,6 +27,29 @@
     "targets": [
       "nsis"
     ],
-    "icon": []
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDc1RkVGMUREQkIxMTExNzYKUldSMkVSRzczZkgrZFVLVWRuMldvYldDTk44R2dTS1ZmUElONWtjQzlqVUNwUU52K1FpM1gzZ2kK",
+      "endpoints": [
+        "https://github.com/EijiDev/Islet---Notch-App-For-Windows/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
