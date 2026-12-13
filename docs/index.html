@@ -101,7 +101,54 @@ position:relative;border-radius:26px;overflow:hidden;height:clamp(420px,52vw,560
 .seg b{flex:1;height:8px;border-radius:3px;background:var(--track)}
 .seg b.on{background:var(--accent);transition:background .4s}
 .media{display:flex;gap:12px;align-items:center}
-.art{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#3a3a3a,#1c1c1c)}
+.art{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#3a3a3a,#1c1c1c);object-fit:cover}
+.pill .pa{width:20px;height:20px;border-radius:6px;object-fit:cover}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{width:3px;height:100%;border-radius:2px;background:var(--accent);transform-origin:bottom;animation:eqb .9s ease-in-out infinite;transition:background .4s}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}
+@keyframes eqb{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.mini .ma{width:18px;height:18px;border-radius:5px;object-fit:cover}
+.mini .eq{margin-left:auto}
+
+/* desktop widgets on the mock screen (sample data) */
+.dw{position:absolute;z-index:1;width:228px;box-sizing:border-box;padding:14px 16px;border-radius:20px;background:rgba(8,8,8,.78);border:1px solid rgba(255,255,255,.07);box-shadow:0 14px 34px rgba(0,0,0,.4);color:var(--text);font-size:13px;text-align:left;transition:transform .3s}
+.dw:hover{transform:translateY(-3px)}
+.dw-clock{left:3.5%;top:58px}
+.dw-crypto{left:3.5%;top:196px}
+.dw-nba{right:3.5%;top:58px;width:240px}
+.dw-l{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ld{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite;transition:background .4s}
+.ld.r{background:#ff453a}
+@keyframes pulse{50%{opacity:.3}}
+.dw-t{display:flex;align-items:flex-end;gap:7px;line-height:1}
+.dw-t .num{font-size:44px;font-weight:600;letter-spacing:-.04em}
+.dw-ap{font-size:12px;font-weight:600;color:var(--accent);padding-bottom:6px;transition:color .4s}
+.dw-d{color:var(--muted);margin-top:6px}
+.dw-bar{height:3px;border-radius:2px;background:var(--track);margin-top:10px;overflow:hidden}
+.dw-bar i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:background .4s}
+.cr{display:flex;align-items:center;gap:8px;padding:4px 0}
+.cr img{width:18px;height:18px;border-radius:50%}
+.cr b{width:34px;font-weight:600}
+.cr svg{flex:1;height:16px}
+.cr .pr{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;min-width:74px}
+.cr .pr span{font-size:12px}
+.cr .ch{font-size:10px;color:#30d158}.cr .ch.dn{color:#ff4d4d}
+.fl-up{animation:flu .9s ease-out}.fl-dn{animation:fld .9s ease-out}
+@keyframes flu{from{color:#30d158}}@keyframes fld{from{color:#ff4d4d}}
+.gm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500}
+.tm img{width:40px;height:40px;object-fit:contain}
+.tm .rec{font-size:10px;color:var(--muted);font-weight:400}
+.sc{font-size:30px;font-weight:600;letter-spacing:-.04em;display:flex;gap:6px;align-items:center}
+.sc span{display:inline-block}
+.sc .sp2{color:var(--muted);font-size:18px}
+.sc .lo{opacity:.45}
+.gs{text-align:center;margin-top:10px;font-size:11px;color:#ff453a;font-weight:600}
+.gs.fin{color:var(--muted)}
+.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.25);color:var(--accent)}}
+@media(max-width:1260px){.dw{display:none}}
+@media(prefers-reduced-motion:reduce){.eq i,.ld{animation:none}}
 .media .tt{color:var(--text);font-size:14px}
 .bar{height:4px;border-radius:2px;background:var(--track);overflow:hidden}
 .bar i{display:block;height:100%;width:38%;background:var(--accent)}
@@ -205,11 +252,29 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
   <div class="stage" id="stage">
   <div class="screen" id="screen">
     <div class="hill h1"></div><div class="hill h2"></div>
+    <!-- Desktop widgets (sample data) -->
+    <div class="dw dw-clock" aria-hidden="true">
+      <div class="dw-t"><span class="num" id="dwt">9:41</span><span class="dw-ap" id="dwap">AM</span></div>
+      <div class="dw-d" id="dwd">Today</div>
+      <div class="dw-bar"><i id="dwb"></i></div>
+    </div>
+    <div class="dw dw-crypto" aria-hidden="true">
+      <div class="dw-l"><span class="ld"></span>Crypto</div>
+      <div id="crypto"></div>
+    </div>
+    <div class="dw dw-nba" aria-hidden="true">
+      <div class="dw-l"><span class="ld r"></span>NBA · Live</div>
+      <div class="gm">
+        <span class="tm"><img src="https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lal.png" alt="">LAL<span class="rec num">18-9</span></span>
+        <span class="sc num"><span id="sa">98</span><span class="sp2">–</span><span id="sb">95</span></span>
+        <span class="tm"><img src="https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png" alt="">BOS<span class="rec num">17-10</span></span>
+      </div>
+      <div class="gs num" id="gs">Q4 · 2:31</div>
+    </div>
     <div class="island open" id="island" tabindex="0" role="button" aria-expanded="true" aria-label="Open the Islet panel">
       <div class="pill">
-        <span class="dot"></span>
-        <span class="num" id="pt">9:41</span>
-        <span class="cells" id="pc"></span>
+        <img class="pa" src="img/gods-plan.jpg" alt="">
+        <span class="eq"><i></i><i></i><i></i><i></i><i></i></span>
       </div>
       <div class="panel">
         <div class="ph">
@@ -219,7 +284,7 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
         </div>
         <div class="grid">
           <div class="c" style="grid-column:1/-1">
-            <div class="media"><span class="art"></span><span style="flex:1"><span class="tt">Late Light</span><br>Night Drive</span><span class="num">1:24</span></div>
+            <div class="media"><img class="art" src="img/gods-plan.jpg" alt="Album cover of Scorpion by Drake"><span style="flex:1"><span class="tt">God's Plan</span><br>Drake</span><span class="num">1:24</span></div>
             <div class="bar"><i></i></div>
           </div>
           <div class="c"><span>CPU</span><span class="v num">12%</span><span class="seg" data-n="3"></span></div>
@@ -333,10 +398,9 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
 
   const cells = n => Array.from({length:20},(_, i)=>`<b class="${i<n?'on':''}"></b>`).join('');
   document.querySelectorAll('.seg').forEach(s => s.innerHTML = cells(+s.dataset.n));
-  document.getElementById('pc').innerHTML = Array.from({length:5},(_, i)=>`<b class="${i<4?'on':''}"></b>`).join('');
 
   const ACTS = [
-    ['<span class="dot"></span><span>Late Light</span><span class="num" style="margin-left:18px">1:24</span>','Music','The song playing, with album colours and controls.'],
+    ['<img class="ma" src="img/gods-plan.jpg" alt=""><span>God\'s Plan</span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span>','Music','The song playing, with album colours and controls.'],
     ['<span class="dot" style="background:var(--focus)"></span><span>Focus</span><span class="num" style="margin-left:18px">24:59</span>','Timers','A running timer counts down where you can see it.'],
     ['<span class="dot" style="background:var(--charge)"></span><span>Charging</span><span class="num" style="margin-left:18px">86%</span>','Charging','Plug in and the notch shows the charge level.'],
     ['<span>Volume</span><span class="cells">'+Array.from({length:10},(_, i)=>`<b class="${i<6?'on':''}" style="${i<6?'background:var(--text)':''}"></b>`).join('')+'</span>','Volume and brightness','A calm replacement for the default pop-up.']
@@ -399,10 +463,44 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
     els.forEach(el => io.observe(el));
   }
 
+  // Desktop widgets on the mock screen: sample prices that drift a little,
+  // and a game clock that runs down with the odd basket.
+  const COINS = [['BTC', 97412.5, 2.31], ['ETH', 3642.18, 1.84], ['SOL', 214.37, -0.92]];
+  const walk = (seed, up) => { let v = 50, s = seed; return Array.from({length: 24}, () => { s = (s * 9301 + 49297) % 233280; v += (s / 233280 - .5) * 14 + (up ? .9 : -.9); return v; }); };
+  const line = vs => { const lo = Math.min(...vs), hi = Math.max(...vs); return vs.map((v, i) => (i ? 'L' : 'M') + (i / 23 * 100).toFixed(1) + ' ' + (28 - (v - lo) / (hi - lo || 1) * 26).toFixed(1)).join(''); };
+  const usd = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  document.getElementById('crypto').innerHTML = COINS.map(([s, v, c], i) =>
+    '<div class="cr"><img src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/' + s.toLowerCase() + '.svg" alt=""><b>' + s + '</b>' +
+    '<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="' + line(walk(i * 77 + 5, c > 0)) + '" fill="none" stroke="' + (c > 0 ? '#30d158' : '#ff4d4d') + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' +
+    '<span class="pr"><span class="num" id="cp' + i + '">' + usd(v) + '</span><span class="ch num' + (c < 0 ? ' dn' : '') + '">' + (c > 0 ? '+' : '') + c.toFixed(2) + '%</span></span></div>').join('');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (!calm) setInterval(() => {
+    const i = Math.floor(Math.random() * COINS.length), c = COINS[i], d = (Math.random() - .45) * c[1] * .0006;
+    c[1] += d;
+    const el = document.getElementById('cp' + i);
+    el.textContent = usd(c[1]); el.className = 'num'; void el.offsetWidth; el.classList.add(d >= 0 ? 'fl-up' : 'fl-dn');
+  }, 1400);
+  let gclock = 151; const score = [98, 95];
+  const gs = document.getElementById('gs');
+  if (!calm) setInterval(() => {
+    if (gclock <= 0) return;
+    gclock--;
+    if (Math.random() < .07) {
+      const k = Math.random() < .5 ? 0 : 1, el = document.getElementById(k ? 'sb' : 'sa');
+      score[k] += Math.random() < .3 ? 3 : 2; el.textContent = score[k];
+      el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    }
+    gs.textContent = gclock > 0 ? 'Q4 · ' + Math.floor(gclock / 60) + ':' + String(gclock % 60).padStart(2, '0') : 'Final';
+    if (!gclock) { gs.classList.add('fin'); document.getElementById(score[0] < score[1] ? 'sa' : 'sb').classList.add('lo'); }
+  }, 1000);
+
   const tick = () => {
     const d = new Date(), s = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}).replace(/\s?[AP]M/i,'');
-    document.getElementById('pt').textContent = s;
     document.getElementById('ck').textContent = s;
+    document.getElementById('dwt').textContent = s;
+    document.getElementById('dwap').textContent = d.getHours() < 12 ? 'AM' : 'PM';
+    document.getElementById('dwd').textContent = d.toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'});
+    document.getElementById('dwb').style.transform = 'scaleX(' + (d.getHours() * 60 + d.getMinutes()) / 1440 + ')';
   };
   tick(); setInterval(tick, 15000);
 
