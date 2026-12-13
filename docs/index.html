@@ -170,13 +170,18 @@ position:relative;border-radius:26px;overflow:hidden;height:clamp(420px,52vw,560
 /* features */
 .head{display:grid;gap:12px;max-width:640px;margin-bottom:clamp(24px,4vw,40px)}
 .head p{color:var(--muted);font-size:17px}
-.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:980px){.feat{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.feat{grid-template-columns:1fr}}
+.f h3 .new{margin-left:8px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;color:#0a0a0a;background:var(--accent);transition:background .4s}
 .f{background:var(--card);border-radius:var(--rc);padding:18px;display:grid;gap:10px;align-content:start}
 .f .tile{color:var(--text)}
 .f svg{width:18px;height:18px}
 .f p{font-size:15px;color:var(--muted)}
 
-.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:980px){.acts{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.acts{grid-template-columns:1fr}}
 .act{background:var(--card);border-radius:var(--rc);padding:22px 18px;display:grid;gap:14px;justify-items:center;text-align:center}
 .mini{height:32px;background:#000;border-radius:0 0 14px 14px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12px;color:var(--text)}
 .act p{font-size:15px;color:var(--muted)}
@@ -213,7 +218,7 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
 }
 @keyframes flatten{to{--tilt:-9deg}}
 
-/* reveal on scroll, from "Thirteen tabs" down. Only armed by the script
+/* reveal on scroll, from the features section down. Only armed by the script
    (html.rv-on), so the page is fully visible if the script never runs.
    Uses translate/rotate/scale, not transform, so hover lift still works. */
 .feat,.acts,.specs,.steps{perspective:1100px}
@@ -309,8 +314,8 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
 
 <section class="band" id="features"><div class="wrap">
   <div class="head">
-    <h2>Thirteen tabs, one hover away</h2>
-    <p>Pin the ones you use to the dock and hide the rest. Every number updates live, and your notes, clipboard and Screen Time stay on your PC.</p>
+    <h2>Everything, one hover away</h2>
+    <p>Sixteen tabs in the notch, plus widgets for your desktop and a dock for your apps. Notes, Weather, Files, Ruler, Screen Time and more are in there too, and your data stays on your PC.</p>
   </div>
   <div class="feat" id="feat"></div>
 </div></section>
@@ -371,27 +376,27 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
     ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     message:'<path d="M4 5h16v11H9l-5 4z"/>',
-    chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+    chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    widgets:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
+    dock:'<rect x="2" y="14" width="20" height="7" rx="3"/><path d="M7 17.5h.01M12 17.5h.01M17 17.5h.01"/><path d="M8 3h8v7H8z"/>',
+    ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>',
+    coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 8.5c-.5-.9-1.4-1.3-2.5-1.3-1.5 0-2.7.8-2.7 2.1 0 3 5.4 1.6 5.4 4.6 0 1.3-1.2 2.2-2.7 2.2-1.2 0-2.2-.5-2.7-1.4M12 5.5v1.7M12 16.8v1.7"/>',
+    lyrics:'<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'
   };
   const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
   const TABS = [
-    ['home','Home','Media, battery, timers and stats on one screen.'],
+    ['widgets','Desktop widgets','Clock, weather, music, crypto, scores and system stats, right on your desktop.',1],
+    ['dock','Taskbar dock','A floating dock with Start, your pinned and open apps, and the clock.',1],
+    ['ball','Live scores','NBA, NFL, Premier League and more. Follow a team and the notch calls the game.',1],
+    ['coin','Crypto','Live prices with sparklines, and an alert when a coin hits your price.',1],
+    ['lyrics','Synced lyrics','Full player controls, with the lyrics following along line by line.'],
     ['cpu','System','CPU, memory, GPU, disk and network, live.'],
     ['clipboard','Clipboard','Text and image history you can paste again.'],
-    ['note','Notes','Quick notes, saved as you type.'],
-    ['timer','Timers','Pomodoro, stopwatch and countdowns.'],
-    ['folder','Files','Drop files in to park them, drag them out later.'],
-    ['battery','Battery','Health, charge rate and time left.'],
-    ['sun','Weather','Forecast for your city, by Open-Meteo.'],
-    ['globe','World clock','The time in the cities you care about.'],
-    ['ruler','Ruler','Measure anything on screen and pick colours.'],
-    ['link','Links','Search the web and open saved links.'],
-    ['message','Message','Flash a banner from the notch.'],
-    ['chart','Screen Time','Which apps take your time, kept on your PC.']
+    ['timer','Timers','Pomodoro, stopwatch and countdowns.']
   ];
-  document.getElementById('feat').innerHTML = TABS.map(([k,t,d]) =>
-    `<div class="f"><span class="tile">${svg(k)}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
+  document.getElementById('feat').innerHTML = TABS.map(([k,t,d,n]) =>
+    `<div class="f"><span class="tile">${svg(k)}</span><h3>${t}${n ? '<span class="new">New</span>' : ''}</h3><p>${d}</p></div>`).join('');
 
   document.getElementById('dock').innerHTML = ['home','cpu','clipboard','timer','sun','chart']
     .map((k,i) => `<span class="${i?'':'a'}">${svg(k)}</span>`).join('');
@@ -403,7 +408,9 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
     ['<img class="ma" src="img/gods-plan.jpg" alt=""><span>God\'s Plan</span><span class="eq"><i></i><i></i><i></i><i></i><i></i></span>','Music','The song playing, with album colours and controls.'],
     ['<span class="dot" style="background:var(--focus)"></span><span>Focus</span><span class="num" style="margin-left:18px">24:59</span>','Timers','A running timer counts down where you can see it.'],
     ['<span class="dot" style="background:var(--charge)"></span><span>Charging</span><span class="num" style="margin-left:18px">86%</span>','Charging','Plug in and the notch shows the charge level.'],
-    ['<span>Volume</span><span class="cells">'+Array.from({length:10},(_, i)=>`<b class="${i<6?'on':''}" style="${i<6?'background:var(--text)':''}"></b>`).join('')+'</span>','Volume and brightness','A calm replacement for the default pop-up.']
+    ['<span>Volume</span><span class="cells">'+Array.from({length:10},(_, i)=>`<b class="${i<6?'on':''}" style="${i<6?'background:var(--text)':''}"></b>`).join('')+'</span>','Volume and brightness','A calm replacement for the default pop-up.'],
+    ['<span class="num">LAL 98</span><span class="dot" style="background:#ff453a"></span><span class="num">95 BOS</span>','Live scores','Tip-off, big plays and the final score for the teams you follow.'],
+    ['<span>BTC</span><span class="num" style="color:#30d158">▲ 2.3%</span><span class="num">$97.4K</span>','Price alerts','Pick a price and the notch tells you when a coin gets there.']
   ];
   document.getElementById('acts').innerHTML = ACTS.map(([m,t,d]) =>
     `<div class="act"><div class="mini">${m}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
@@ -438,7 +445,7 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted);display:flex
     stage.addEventListener('pointerleave', () => { scr.style.removeProperty('--ry'); scr.style.removeProperty('--rx'); });
   }
 
-  // Reveal sections as they scroll in (from "Thirteen tabs" down), with a
+  // Reveal sections as they scroll in (from the features section down), with a
   // short stagger between neighbouring cards; spec numbers count up.
   if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion:no-preference)').matches) {
     const els = document.querySelectorAll('#features .head,#live .head,#install .head,.f,.act,.sp,.st,.mark,.final h2');
