@@ -32,6 +32,6 @@ npm run tauri build   # installer in src-tauri/target/release/bundle/nsis/
 | `src/settings/`, `src/onboarding/`, `src/ruler/` | The other windows |
 | `src/lib/tokens.ts` | Design tokens and themes, the single source of the look |
 | `src-tauri/src/` | Rust backend: window, media, battery, Screen Time, system stats |
-| `docs/` | The landing page, served by GitHub Pages |
+| `docs/` | The landing page, deployed on Vercel (islet-notch.vercel.app) |
 
 Built with [Tauri 2](https://tauri.app/) and [Svelte 5](https://svelte.dev/).
